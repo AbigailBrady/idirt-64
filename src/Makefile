@@ -225,7 +225,7 @@ strip:
 
 #############################################################
 # Do not delete this line, the makedep program requires it. #
-# Last Updated: Sat 18 Apr 19:25:55 BST 2026                 #
+# Last Updated: Fri 1 Jan 19:16:53 GMT 2027                 #
 #############################################################
 
 # Dependencies for the MUD source code

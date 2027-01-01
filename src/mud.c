@@ -764,7 +764,11 @@ talker (void)
     bprintf ("The game is currently %slocked.\n", lev2s (buff1, k));
   }
   for (k = 0; k < max_players; k++) {
-    if (EQ(pname(k),pname(mynum)) && (k != mynum)) {
+    /* Only players in the game: a connection still logging in with this
+     * name (say, one that has just kicked this player's old session out)
+     * is on its way out already.
+     */
+    if (k != mynum && players[k].iamon && EQ(pname(k),pname(mynum))) {
       mudlog("CONN: Multiple entries for player %s",pname(mynum));
       p_crapup(k,"\t\tNo need to be on more than once.",CRAP_SAVE|CRAP_RETURN);
     }

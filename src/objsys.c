@@ -2628,7 +2628,7 @@ lockcom (void)
   default:
     if (!otstbit (ob1, OFL_LOCKABLE))
       bprintf ("You can't lock that!\n");
-    else if (state (ob1) > 2)
+    else if (state (ob1) == 2)	/* 0 open, 1 closed, 2 locked */
       bprintf ("It's already locked.\n");
     else if (!ohany (1 << OFL_KEY))
       bprintf ("You have no key.\n");
@@ -2650,12 +2650,14 @@ unlockcom (void)
   default:
     if (!otstbit (ob1, OFL_LOCKABLE))
       bprintf ("You can't unlock that!\n");
-    else if (state (ob1) == 2)
+    else if (state (ob1) != 2)	/* 0 open, 1 closed, 2 locked */
       bprintf ("It's already unlocked.\n");
     else if (!ohany (1 << OFL_KEY))
       bprintf ("You have no key.\n");
-    else
+    else {
       setobjstate (ob1, 1);
+      bprintf ("Ok.\n");
+    }
   }
 }
 

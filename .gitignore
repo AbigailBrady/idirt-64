@@ -2,7 +2,9 @@
 data/locations
 data/mkdata.log
 data/objects
+data/mobiles
 data/zonedata
+data/uaf_rand
 bin/Dump
 bin/aberd
 bin/pfilter

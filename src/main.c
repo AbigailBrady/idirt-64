@@ -654,7 +654,8 @@ end_connection (void)
   FD_CLR (fd, &sockets_fds);
   FD_CLR (fd, &buffer_fds);
   close (fd);
-  fclose (cur_player->stream);
+  if (cur_player->stream != NULL)
+    fclose (cur_player->stream);
   cur_player->stream = NULL;
   cur_player->inp_buf_p = cur_player->inp_buf_end = cur_player->inp_buffer;
   cur_player->sock_buf_p = cur_player->sock_buf_end = cur_player->sock_buffer;

@@ -784,7 +784,7 @@ get_int(FILE * F)
 }
 
 void
-get_flags (XZON * z, XMOB * m, char ty, int *f, int s, char **t, FILE * F)
+get_flags (XZON * z, XMOB * m, char ty, long *f, int s, char **t, FILE * F)
 {
   char n[128];
   int c;
@@ -794,7 +794,7 @@ get_flags (XZON * z, XMOB * m, char ty, int *f, int s, char **t, FILE * F)
   c = getc (F);
   while (c != '{')
     c = getc (F);
-  bzero (f, s);
+  bzero (f, s * sizeof (long));
 
   for (c = getc (F); c != '}'; c = getc (F)) {
     if (!isalpha (c)) {
@@ -813,7 +813,10 @@ get_flags (XZON * z, XMOB * m, char ty, int *f, int s, char **t, FILE * F)
 	       m->name, z->name, ty, n);
       xexit (1);
     }
-    f[s - k / 32 - 1] |= (1 << (k % 32));
+    /* Each word of a flag set holds 32 flags, whatever the size of a
+     * long, with the highest word first (see tst_bit() in utils.c).
+     */
+    f[s - k / 32 - 1] |= (1L << (k % 32));
   }
 }
 
@@ -977,28 +980,28 @@ read_mob (FILE * F, XZON * z, char *b, int bs)
       m->exam = get_exam (F);
       break;
     case TMOB_SFLAGS:
-      get_flags (z, m, 'S', (int *) &(m->sflags),
-		 sizeof (SFLAGS) / sizeof (int), Sflags, F);
+      get_flags (z, m, 'S', (long *) &(m->sflags),
+		 sizeof (SFLAGS) / sizeof (long), Sflags, F);
 
       break;
     case TMOB_PFLAGS:
-      get_flags (z, m, 'P', (int *) &(m->pflags),
-		 sizeof (PFLAGS) / sizeof (int), Pflags, F);
+      get_flags (z, m, 'P', (long *) &(m->pflags),
+		 sizeof (PFLAGS) / sizeof (long), Pflags, F);
 
       break;
     case TMOB_MFLAGS:
-      get_flags (z, m, 'M', (int *) &(m->mflags),
-		 sizeof (MFLAGS) / sizeof (int), Mflags, F);
+      get_flags (z, m, 'M', (long *) &(m->mflags),
+		 sizeof (MFLAGS) / sizeof (long), Mflags, F);
 
       break;
     case TMOB_NFLAGS:
-      get_flags (z, m, 'N', (int *) &(m->nflags),
-		 sizeof (NFLAGS) / sizeof (int), Nflags, F);
+      get_flags (z, m, 'N', (long *) &(m->nflags),
+		 sizeof (NFLAGS) / sizeof (long), Nflags, F);
 
       break;
     case TMOB_EFLAGS:
-      get_flags (z, m, 'E', (int *) &(m->eflags),
-		 sizeof (EFLAGS) / sizeof (int), Eflags, F);
+      get_flags (z, m, 'E', (long *) &(m->eflags),
+		 sizeof (EFLAGS) / sizeof (long), Eflags, F);
 
       break;
     case -1:
@@ -1168,7 +1171,7 @@ read_obj (FILE * F, XZON * z, char *b, int bs)
       break;
     case TOBJ_OFLAGS:
       get_flags (z, (XMOB *) o, 'O',
-	   (int *) &(o->oflags), sizeof (OFLAGS) / sizeof (int), Oflags, F);
+	   (long *) &(o->oflags), sizeof (OFLAGS) / sizeof (long), Oflags, F);
 
       break;
     case TOBJ_ARMOR:
@@ -1345,7 +1348,7 @@ read_loc (FILE * F, XZON * z, char *b, int bs)
     }
     ungetc (c, F);
     get_flags (z, (XMOB *) l, 'L',
-	   (int *) &(l->lflags), sizeof (LFLAGS) / sizeof (int), Lflags, F);
+	   (long *) &(l->lflags), sizeof (LFLAGS) / sizeof (long), Lflags, F);
 
     while (getc (F) != '\n') ;
     c = getc (F);
